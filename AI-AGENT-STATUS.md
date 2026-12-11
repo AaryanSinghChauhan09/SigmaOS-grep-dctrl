@@ -12,14 +12,14 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Language:** rust · **Maturity:** Scaffold
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** Implement grep-dctrl domain: control-file parser + boolean/field/regex search (2026-12-09)
-- **Working tree:** clean
+- **Working tree:** 3 uncommitted change(s)
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-grep-dctrl.git
 - **Unpushed commits:** 0
 - **Registry:** declared in COMPONENTS.toml
-- **Interconnect:** **MISSING** `tools-sigmaos.sh`
+- **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** component
 - **Depends on:** —
 
