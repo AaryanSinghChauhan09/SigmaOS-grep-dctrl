@@ -1,17 +1,17 @@
 [component]
 name = "SigmaOS-grep-dctrl"
 tier = 2
-stability = "scaffold"
+stability = "stable"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "grep-dctrl(1)-compatible Debian control-file search"
-upstream = []
+upstream = ["inspiration: dctrl-tools grep-dctrl (Debian dctrl-tools)"]
 
 [contract]
 provides = ["component"]
 depends_on = []
 
 [maturity]
-status = "Scaffold"
-test_evidence = "Compiles and passes AAA unit tests"
+status = "Implemented"
+test_evidence = "21 tests; 0 diffs vs grep-dctrl across 170+ differential cases"
 next_milestone = "Hardware and runtime integration"

@@ -11,6 +11,10 @@ keywords = ["sigmaos", "os", "systems"]
 categories = ["os"]
 publish = false
 
+[[bin]]
+name = "grep-dctrl"
+path = "src/main.rs"
+
 [lib]
 name = "sigmaos_grep_dctrl_lib"
 path = "src/lib.rs"

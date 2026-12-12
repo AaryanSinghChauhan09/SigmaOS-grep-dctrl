@@ -54,17 +54,20 @@ pub fn parse(text: &str) -> Vec<Stanza> {
         if trimmed.starts_with(' ') || trimmed.starts_with('\t') {
             // continuation — append to last field
             if let Some(last) = s.order.last().cloned() {
-                let val = s.fields.get_mut(&last).unwrap();
-                val.push('\n');
-                val.push_str(trimmed.trim());
+                let key = last.to_ascii_lowercase();
+                if let Some(val) = s.fields.get_mut(&key) {
+                    val.push('\n');
+                    val.push_str(trimmed);
+                }
             }
         } else if trimmed.starts_with('#') {
             // comment — skip
         } else if let Some(colon) = trimmed.find(':') {
-            let name = trimmed[..colon].trim().to_ascii_lowercase();
+            let orig = trimmed[..colon].trim().to_string();
+            let name = orig.to_ascii_lowercase();
             let value = trimmed[colon + 1..].trim().to_string();
             if !s.fields.contains_key(&name) {
-                s.order.push(name.clone());
+                s.order.push(orig);
             }
             s.fields.insert(name, value);
         }
@@ -193,7 +196,14 @@ fn split_bool<'a>(expr: &'a str, op: &str) -> Option<(&'a str, &'a str)> {
 fn stanza_text(s: &Stanza) -> String {
     s.order
         .iter()
-        .map(|f| format!("{}: {}", f, s.fields[f]))
+        .map(|f| {
+            let key = f.to_ascii_lowercase();
+            format!(
+                "{}: {}",
+                f,
+                s.fields.get(&key).map(String::as_str).unwrap_or("")
+            )
+        })
         .collect::<Vec<_>>()
         .join("\n")
 }
@@ -447,6 +457,8 @@ pub struct SearchOpts {
     pub files_with_matches: bool,
     /// -v: invert match.
     pub invert: bool,
+    /// -o: disjunct patterns (default is conjunct).
+    pub or_patterns: bool,
 }
 
 /// Result of a search.
@@ -473,30 +485,11 @@ pub fn search(stanzas: &[Stanza], opts: &SearchOpts) -> SearchResult {
         .collect();
     let mut matches = Vec::new();
     for (i, s) in stanzas.iter().enumerate() {
-        let mut m = pats.iter().all(|p| {
-            if opts.ignore_case {
-                // wrap: lowercase both via SubstringI semantics — approximate
-                // by testing lowercase pattern forms
-                match p {
-                    Pattern::Substring(sub) => {
-                        stanza_text(s).to_lowercase().contains(&sub.to_lowercase())
-                    }
-                    Pattern::Field { field, pat, regex } => s
-                        .get(field)
-                        .map(|v| {
-                            if *regex {
-                                regex_lite_match(&pat.to_lowercase(), &v.to_lowercase())
-                            } else {
-                                v.to_lowercase().contains(&pat.to_lowercase())
-                            }
-                        })
-                        .unwrap_or(false),
-                    _ => p.matches(s),
-                }
-            } else {
-                p.matches(s)
-            }
-        });
+        let mut m = if opts.or_patterns {
+            pats.iter().any(|p| pattern_hit(p, s, opts))
+        } else {
+            pats.iter().all(|p| pattern_hit(p, s, opts))
+        };
         if opts.invert {
             m = !m;
         }
@@ -507,6 +500,28 @@ pub fn search(stanzas: &[Stanza], opts: &SearchOpts) -> SearchResult {
     SearchResult {
         matches,
         total: stanzas.len(),
+    }
+}
+
+fn pattern_hit(p: &Pattern, s: &Stanza, opts: &SearchOpts) -> bool {
+    if opts.ignore_case {
+        // approximate case-insensitivity by lowering both sides
+        match p {
+            Pattern::Substring(sub) => stanza_text(s).to_lowercase().contains(&sub.to_lowercase()),
+            Pattern::Field { field, pat, regex } => s
+                .get(field)
+                .map(|v| {
+                    if *regex {
+                        regex_lite_match(&pat.to_lowercase(), &v.to_lowercase())
+                    } else {
+                        v.to_lowercase().contains(&pat.to_lowercase())
+                    }
+                })
+                .unwrap_or(false),
+            _ => p.matches(s),
+        }
+    } else {
+        p.matches(s)
     }
 }
 
@@ -524,7 +539,12 @@ pub fn format_stanza(s: &Stanza, idx: usize, opts: &SearchOpts) -> String {
         }
     } else {
         for f in &s.order {
-            out.push_str(&format!("{}: {}\n", f, s.fields[f]));
+            let key = f.to_ascii_lowercase();
+            out.push_str(&format!(
+                "{}: {}\n",
+                f,
+                s.fields.get(&key).map(String::as_str).unwrap_or("")
+            ));
         }
     }
     out.trim_end().to_string()
@@ -565,11 +585,16 @@ Depends: libc6 (>= 2.34), libpcre2-8-0
     #[test]
     fn substring_and_field_patterns() {
         let stanzas = parse(PACKAGES);
-        let mut o = SearchOpts::default();
-        o.patterns = vec!["Package: grep".into()];
+        let o = SearchOpts {
+            patterns: vec!["Package: grep".into()],
+            ..Default::default()
+        };
         let r = search(&stanzas, &o);
         assert_eq!(r.matches, vec![2]);
-        o.patterns = vec!["libc6".into()];
+        let o = SearchOpts {
+            patterns: vec!["libc6".into()],
+            ..Default::default()
+        };
         let r2 = search(&stanzas, &o);
         assert_eq!(r2.matches.len(), 2);
     }
@@ -577,12 +602,17 @@ Depends: libc6 (>= 2.34), libpcre2-8-0
     #[test]
     fn boolean_patterns() {
         let stanzas = parse(PACKAGES);
-        let mut o = SearchOpts::default();
-        o.patterns = vec!["amd64 && !grep".into()];
+        let o = SearchOpts {
+            patterns: vec!["amd64 && !grep".into()],
+            ..Default::default()
+        };
         let r = search(&stanzas, &o);
         assert_eq!(r.matches, vec![0, 1]);
-        o.patterns = vec!["bash || coreutils".into()];
-        let r2 = search(&stanzas, &o);
+        let o2 = SearchOpts {
+            patterns: vec!["bash || coreutils".into()],
+            ..Default::default()
+        };
+        let r2 = search(&stanzas, &o2);
         assert_eq!(r2.matches.len(), 2);
     }
 
@@ -597,8 +627,10 @@ Depends: libc6 (>= 2.34), libpcre2-8-0
     #[test]
     fn field_selection_output() {
         let stanzas = parse(PACKAGES);
-        let mut o = SearchOpts::default();
-        o.show_fields = vec!["Package".into(), "Version".into()];
+        let o = SearchOpts {
+            show_fields: vec!["Package".into(), "Version".into()],
+            ..Default::default()
+        };
         let out = format_stanza(&stanzas[0], 0, &o);
         assert_eq!(out, "Package: bash\nVersion: 5.2-1");
     }
