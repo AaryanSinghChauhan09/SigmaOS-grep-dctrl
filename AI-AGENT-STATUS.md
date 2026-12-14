@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-grep-dctrl
 - **Description:** grep-dctrl(1)-compatible Debian control-file search
-- **Implementation:** Rust crate — 3 source file(s), ~1100 LOC
-- **Language:** rust · **Maturity:** Scaffold
-- **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** Implement grep-dctrl domain: control-file parser + boolean/field/regex search (2026-12-09)
-- **Working tree:** 3 uncommitted change(s)
+- **Implementation:** Rust crate — 3 source file(s), ~1848 LOC
+- **Language:** rust · **Maturity:** Implemented
+- **Tests:** `tests/` present · **CI workflows:** 3
+- **Last commit:** docs: add current working and connection status (2026-12-12)
+- **Working tree:** clean
 
 ## Connection status
 
