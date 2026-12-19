@@ -1,6 +1,6 @@
 ---
 name: sigmaos-grep-dctrl-maintenance
-description: Maintain SigmaOS-grep-dctrl (system): grep-dctrl(1)-compatible Debian control-file search
+description: "Maintain SigmaOS-grep-dctrl (system): grep-dctrl(1)-compatible Debian control-file search"
 ---
 
 # SigmaOS-grep-dctrl Maintenance & Parity Skill
