@@ -6,7 +6,7 @@ grep-dctrl(1)-compatible Debian control-file search
 - **Engine:** grep-dctrl
 - **Tier:** 2
 - **Language:** Rust
-- **Provides:** component
+- **Provides:** `grep-dctrl`, `sigmaos-grep-dctrl`
 
 Part of the [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS)
 multi-repository component ecosystem.
