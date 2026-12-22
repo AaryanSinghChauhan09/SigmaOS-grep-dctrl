@@ -5,7 +5,7 @@ stability = "stable"
 language = "rust"
 license = "GPL-3.0-or-later"
 description = "grep-dctrl(1)-compatible Debian control-file search"
-upstream = ["inspiration: dctrl-tools grep-dctrl (Debian dctrl-tools)"]
+upstream = ["https://salsa.debian.org/debian/dctrl-tools"]
 
 [contract]
 provides = ["grep-dctrl", "sigmaos-grep-dctrl"]
