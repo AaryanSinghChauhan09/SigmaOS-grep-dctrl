@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  component
+- Provides:  `grep-dctrl`, `sigmaos-grep-dctrl`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
