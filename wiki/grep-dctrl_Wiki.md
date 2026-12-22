@@ -6,7 +6,7 @@ grep-dctrl(1)-compatible Debian control-file search
 
 SigmaOS-grep-dctrl is a SigmaOS component. **Language:** rust · **Tier:** 2 · **Stability:** stable
 
-**Provides:** `component`
+**Provides:** `grep-dctrl`, `sigmaos-grep-dctrl`
 
 **Depends on:** (none)
 
