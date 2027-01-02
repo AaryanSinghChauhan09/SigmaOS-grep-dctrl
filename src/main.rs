@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! grep-dctrl — grep Debian control files (dctrl-tools compatible CLI).
 
