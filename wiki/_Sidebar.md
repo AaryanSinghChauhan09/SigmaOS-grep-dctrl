@@ -1,6 +1,7 @@
 ## SigmaOS-grep-dctrl
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-grep-dctrl — Development Plan
 - [grep-dctrl_Wiki](grep-dctrl_Wiki.md) — SigmaOS-grep-dctrl Component Wiki
 
 ## Fleet
